@@ -1,6 +1,21 @@
+<div align="center">
+
 # trishul-smi-plugins
 
-Community plugin distributions for [trishul-smi](https://github.com/dhaka/trishul-smi),
+**Community output-formatter plugin distributions for the `trishul-smi` async SNMP MIB compiler.**
+
+[![for trishul-smi](https://img.shields.io/badge/for-trishul--smi%200.5%2B-2563EB?style=flat)](https://github.com/tosumitdhaka/trishul-smi)
+[![entry point](https://img.shields.io/badge/entry--point-trishul__smi.formatters-0EA5E9?style=flat)](https://github.com/tosumitdhaka/trishul-smi)
+[![License: MIT](https://img.shields.io/github/license/tosumitdhaka/trishul-smi-plugins?style=flat&color=16A34A)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/tosumitdhaka/trishul-smi-plugins?style=flat&logo=github&color=F59E0B)](https://github.com/tosumitdhaka/trishul-smi-plugins/stargazers)
+
+[Plugin Index](#plugin-index) · [Why Separate Distributions](#why-one-distribution-per-plugin) · [Registry Contract](#registry-behavior-contract-summary) · [Layout](#layout) · [Development](#development) · [trishul-smi](https://github.com/tosumitdhaka/trishul-smi)
+
+<sub>Part of the <a href="https://www.trishul-dev.com">Trishul Ecosystem</a></sub>
+
+</div>
+
+Community plugin distributions for [trishul-smi](https://github.com/tosumitdhaka/trishul-smi),
 the async SNMP MIB compiler. trishul-smi v0.5.0 introduced a plugin system:
 third-party packages register output formatters under the
 `trishul_smi.formatters` entry-point group, and any installed plugin's format
