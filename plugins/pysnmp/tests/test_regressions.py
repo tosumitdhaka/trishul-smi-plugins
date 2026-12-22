@@ -344,7 +344,7 @@ class TestCachingAndDeadWorkElimination:
         assert f1._tmpl is _TEMPLATE_COMPILED
         assert f2._tmpl is _TEMPLATE_COMPILED
 
-    def test_import_reverse_map_skipped_when_no_notification_members(self):
+    def test_import_reverse_map_skipped_without_indices_or_notification_members(self):
         calls = 0
 
         class CountingModule(MibModule):
@@ -359,3 +359,45 @@ class TestCachingAndDeadWorkElimination:
 
     def test_oid_tuple_multiple_arcs(self):
         assert _oid_tuple([1, 3, 6, 1]) == "(1, 3, 6, 1,)"
+
+
+@pytest.mark.parametrize("no_texts", [False, True])
+def test_row_indices_keep_imported_source_modules_and_order(no_texts):
+    row = MibObject(
+        name="demoEntry",
+        oid="1.3.6.1.4.1.99999.11.1",
+        oid_path=[1, 3, 6, 1, 4, 1, 99999, 11, 1],
+        object_type="OBJECT-TYPE",
+        syntax="DemoEntry",
+        index=["remoteIndex", "localIndex"],
+        description="Example indexed row.",
+    )
+    local_index = MibObject(
+        name="localIndex",
+        oid="1.3.6.1.4.1.99999.11.1.1",
+        oid_path=[1, 3, 6, 1, 4, 1, 99999, 11, 1, 1],
+        object_type="OBJECT-TYPE",
+        syntax="Integer32",
+    )
+    module = MibModule(
+        name="DEMO-TABLE-MIB",
+        language="SMIv2",
+        imports={"DEMO-SHARED-MIB": ["remoteIndex"]},
+        types={"DemoEntry": MibType(name="DemoEntry", base_type="SEQUENCE")},
+        objects={"demoEntry": row, "localIndex": local_index},
+    )
+
+    source = PysnmpFormatter(no_texts=no_texts).format(module)
+    calls = [
+        node
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "setIndexNames"
+    ]
+    assert len(calls) == 1
+    assert [ast.literal_eval(argument) for argument in calls[0].args] == [
+        (0, "DEMO-SHARED-MIB", "remoteIndex"),
+        (0, "DEMO-TABLE-MIB", "localIndex"),
+    ]
+    assert ("Example indexed row." in source) == (not no_texts)

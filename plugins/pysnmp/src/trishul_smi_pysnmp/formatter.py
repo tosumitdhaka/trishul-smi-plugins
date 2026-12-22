@@ -176,7 +176,7 @@ _{{ py_name }}_Type.__name__ = {{ (obj.syntax or '') | py_dquote }}
 {% endif %}
 {% if obj.index %}{{ py_name }}.setIndexNames(
 {%- for idx in obj.index %}
-    (0, {{ module.name | py_str }}, {{ idx | py_str }}),
+    (0, {{ idx | member_module(module.name, name_to_mod) | py_str }}, {{ idx | py_str }}),
 {%- endfor %}
 )
 {% endif %}
@@ -478,7 +478,7 @@ def _bound_str(val: Any, base_type: str | None = None) -> str:
 
 
 def _member_module(member_name: str, this_module: str, name_to_mod: dict[str, str]) -> str:
-    """Return the source module for a notification member symbol."""
+    """Return the source module for a referenced symbol, defaulting to this module."""
     return name_to_mod.get(member_name, this_module)
 
 
@@ -521,6 +521,7 @@ class PysnmpFormatter:
         obj_type_candidates: list[tuple[str, str, MibObject, str | None, tuple[int, ...] | None]] = []
         row_oids: set[tuple[int, ...]] = set()
         emitted_object_names: list[tuple[str, str]] = []
+        has_row_indices = False
 
         for name, obj in module.objects.items():
             otype = obj.object_type
@@ -529,6 +530,7 @@ class PysnmpFormatter:
                 structure_objects.append((name, py_name, obj))
                 emitted_object_names.append((name, py_name))
             elif otype == "OBJECT-TYPE":
+                has_row_indices = has_row_indices or bool(obj.index)
                 py_name = _pyid(name)
                 emitted_object_names.append((name, py_name))
                 oid_tuple = tuple(obj.oid_path) if obj.oid_path else None
@@ -575,7 +577,7 @@ class PysnmpFormatter:
 
         name_to_mod = (
             module.import_reverse_map()
-            if any(n.members for n in module.notifications.values())
+            if has_row_indices or any(n.members for n in module.notifications.values())
             else {}
         )
 
